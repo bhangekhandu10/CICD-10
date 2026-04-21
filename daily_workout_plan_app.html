@@ -1,0 +1,1212 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0f0f0f;
+    --surface: #1a1a1a;
+    --surface2: #242424;
+    --surface3: #2e2e2e;
+    --accent: #c8f135;
+    --accent2: #f1a035;
+    --text: #f0ede8;
+    --muted: #888;
+    --danger: #ff4444;
+    --success: #4ade80;
+    --border: rgba(255,255,255,0.08);
+    --font-display: 'Bebas Neue', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+    --radius: 12px;
+  }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  .app-shell {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    min-height: 100vh;
+  }
+
+  .sidebar {
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 24px 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .logo {
+    font-family: var(--font-display);
+    font-size: 28px;
+    letter-spacing: 2px;
+    color: var(--accent);
+    padding: 0 24px 24px;
+    border-bottom: 1px solid var(--border);
+    line-height: 1;
+  }
+  .logo span { color: var(--text); }
+
+  .nav { padding: 16px 12px; flex: 1; }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--muted);
+    transition: all 0.15s;
+    margin-bottom: 2px;
+  }
+  .nav-item:hover { background: var(--surface2); color: var(--text); }
+  .nav-item.active { background: rgba(200,241,53,0.12); color: var(--accent); }
+  .nav-icon { width: 18px; height: 18px; opacity: 0.8; }
+
+  .profile-block {
+    padding: 16px 24px;
+    border-top: 1px solid var(--border);
+  }
+  .profile-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .avatar {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 14px; color: #0f0f0f;
+    flex-shrink: 0;
+  }
+  .profile-info p:first-child { font-size: 13px; font-weight: 600; }
+  .profile-info p:last-child { font-size: 11px; color: var(--muted); }
+
+  .main { overflow-y: auto; }
+
+  .page { display: none; }
+  .page.active { display: block; }
+
+  .header {
+    padding: 28px 32px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .header-title {
+    font-family: var(--font-display);
+    font-size: 36px;
+    letter-spacing: 1px;
+    color: var(--text);
+  }
+  .header-subtitle {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .day-tabs {
+    display: flex;
+    gap: 6px;
+    padding: 20px 32px 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .day-tab {
+    padding: 7px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    white-space: nowrap;
+    transition: all 0.15s;
+    flex-shrink: 0;
+  }
+  .day-tab:hover { border-color: var(--accent); color: var(--text); }
+  .day-tab.active { background: var(--accent); border-color: var(--accent); color: #0f0f0f; font-weight: 600; }
+  .day-tab.rest { border-color: var(--surface3); color: var(--muted); }
+  .day-tab.rest.active { background: var(--surface3); border-color: var(--surface3); color: var(--text); }
+
+  .content { padding: 20px 32px 40px; }
+
+  .workout-grid {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: 20px;
+  }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+  }
+  .stat-label { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+  .stat-value { font-family: var(--font-display); font-size: 26px; letter-spacing: 1px; }
+  .stat-value.accent { color: var(--accent); }
+  .stat-value.orange { color: var(--accent2); }
+  .stat-unit { font-size: 11px; color: var(--muted); }
+
+  .exercise-list { display: flex; flex-direction: column; gap: 10px; }
+
+  .exercise-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    display: grid;
+    grid-template-columns: 48px 1fr auto;
+    gap: 12px;
+    align-items: center;
+    cursor: pointer;
+    transition: all 0.15s;
+    position: relative;
+    overflow: hidden;
+  }
+  .exercise-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--accent);
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+  .exercise-card:hover { background: var(--surface2); border-color: rgba(200,241,53,0.2); }
+  .exercise-card:hover::before { opacity: 1; }
+  .exercise-card.done { opacity: 0.5; }
+  .exercise-card.done::before { background: var(--success); opacity: 1; }
+
+  .ex-number {
+    width: 48px; height: 48px;
+    border-radius: 10px;
+    background: var(--surface2);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-display);
+    font-size: 22px;
+    color: var(--accent);
+  }
+  .exercise-card.done .ex-number { color: var(--success); }
+
+  .ex-name { font-weight: 600; font-size: 15px; margin-bottom: 3px; }
+  .ex-meta { font-size: 12px; color: var(--muted); }
+
+  .ex-sets {
+    text-align: right;
+  }
+  .ex-sets-num { font-family: var(--font-display); font-size: 22px; color: var(--text); }
+  .ex-sets-label { font-size: 11px; color: var(--muted); }
+
+  .check-btn {
+    position: absolute;
+    right: 16px; top: 50%;
+    transform: translateY(-50%);
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border);
+    background: transparent;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--muted);
+    font-size: 13px;
+    transition: all 0.15s;
+  }
+  .check-btn:hover { border-color: var(--success); color: var(--success); }
+  .exercise-card.done .check-btn {
+    background: var(--success);
+    border-color: var(--success);
+    color: #0f0f0f;
+  }
+
+  .right-panel { display: flex; flex-direction: column; gap: 16px; }
+
+  .panel-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+  }
+
+  .progress-ring-wrap {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 12px;
+  }
+  .progress-label { font-size: 13px; color: var(--muted); }
+  .progress-value { font-family: var(--font-display); font-size: 28px; color: var(--accent); }
+
+  svg.ring { transform: rotate(-90deg); }
+  .ring-bg { fill: none; stroke: var(--surface3); stroke-width: 8; }
+  .ring-fill { fill: none; stroke: var(--accent); stroke-width: 8; stroke-linecap: round; transition: stroke-dashoffset 0.5s; }
+
+  .music-bar {
+    background: var(--surface2);
+    border-radius: 8px;
+    padding: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .music-icon {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #7c3aed, #ec4899);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .music-info { flex: 1; min-width: 0; }
+  .music-title { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .music-artist { font-size: 11px; color: var(--muted); }
+  .play-btn {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: none;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    color: #0f0f0f;
+    font-size: 12px;
+    flex-shrink: 0;
+  }
+
+  .ai-chat-box {
+    border-radius: var(--radius);
+    overflow: hidden;
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+  }
+  .ai-header {
+    background: var(--surface);
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    font-size: 14px;
+  }
+  .ai-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+  .ai-messages {
+    background: var(--surface);
+    padding: 14px;
+    height: 220px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--surface3) transparent;
+  }
+  .msg {
+    max-width: 85%;
+    padding: 9px 12px;
+    border-radius: 10px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .msg.ai {
+    background: var(--surface2);
+    border-radius: 10px 10px 10px 2px;
+    align-self: flex-start;
+  }
+  .msg.user {
+    background: rgba(200,241,53,0.15);
+    border: 1px solid rgba(200,241,53,0.2);
+    border-radius: 10px 10px 2px 10px;
+    align-self: flex-end;
+    color: var(--accent);
+  }
+  .msg.loading { opacity: 0.5; }
+
+  .ai-input-row {
+    display: flex;
+    background: var(--surface2);
+    border-top: 1px solid var(--border);
+  }
+  .ai-input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    padding: 12px 14px;
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 13px;
+    outline: none;
+  }
+  .ai-input::placeholder { color: var(--muted); }
+  .ai-send {
+    padding: 0 14px;
+    background: transparent;
+    border: none;
+    border-left: 1px solid var(--border);
+    color: var(--accent);
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .ai-send:hover { background: rgba(200,241,53,0.1); }
+
+  .timer-display {
+    text-align: center;
+    padding: 20px 0;
+  }
+  .timer-num {
+    font-family: var(--font-display);
+    font-size: 64px;
+    letter-spacing: 4px;
+    color: var(--accent);
+    line-height: 1;
+  }
+  .timer-label { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .timer-controls {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    margin-top: 14px;
+  }
+  .timer-btn {
+    padding: 8px 20px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .timer-btn.primary { background: var(--accent); border-color: var(--accent); color: #0f0f0f; }
+  .timer-btn:hover { border-color: var(--accent); }
+
+  .rest-day-screen {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 32px;
+    text-align: center;
+    gap: 16px;
+  }
+  .rest-emoji { font-size: 64px; }
+  .rest-title { font-family: var(--font-display); font-size: 40px; letter-spacing: 2px; }
+  .rest-sub { color: var(--muted); font-size: 15px; max-width: 400px; }
+
+  .week-strip {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 8px;
+    padding: 16px 32px 0;
+  }
+  .week-day {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 8px;
+    text-align: center;
+  }
+  .week-day.current { border-color: var(--accent); }
+  .week-day.complete { border-color: var(--success); }
+  .wd-label { font-size: 11px; color: var(--muted); margin-bottom: 6px; }
+  .wd-icon { font-size: 18px; line-height: 1; }
+  .wd-tag { font-size: 9px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; color: var(--muted); margin-top: 4px; }
+  .week-day.current .wd-tag { color: var(--accent); }
+  .week-day.complete .wd-tag { color: var(--success); }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 8px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .badge-push { background: rgba(200,241,53,0.15); color: var(--accent); }
+  .badge-pull { background: rgba(241,160,53,0.15); color: var(--accent2); }
+  .badge-legs { background: rgba(74,222,128,0.15); color: var(--success); }
+  .badge-core { background: rgba(96,165,250,0.15); color: #60a5fa; }
+  .badge-rest { background: var(--surface3); color: var(--muted); }
+  .badge-cardio { background: rgba(248,113,113,0.15); color: #f87171; }
+
+  .generate-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    background: var(--accent);
+    color: #0f0f0f;
+    border: none;
+    border-radius: 20px;
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .generate-btn:hover { background: #d4f560; transform: translateY(-1px); }
+  .generate-btn:disabled { opacity: 0.5; transform: none; }
+
+  .spinner {
+    width: 14px; height: 14px;
+    border: 2px solid rgba(0,0,0,0.3);
+    border-top-color: #000;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    display: none;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .muscle-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 4px;
+  }
+  .muscle-tag {
+    padding: 2px 6px;
+    background: var(--surface3);
+    border-radius: 4px;
+    font-size: 10px;
+    color: var(--muted);
+  }
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+
+  <aside class="sidebar">
+    <div class="logo">FIT<span>FORGE</span></div>
+    <nav class="nav">
+      <div class="nav-item active" onclick="showPage('dashboard')">
+        <svg class="nav-icon" viewBox="0 0 20 20" fill="currentColor"><path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z"/></svg>
+        Dashboard
+      </div>
+      <div class="nav-item" onclick="showPage('schedule')">
+        <svg class="nav-icon" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd"/></svg>
+        Weekly Plan
+      </div>
+      <div class="nav-item" onclick="showPage('ai')">
+        <svg class="nav-icon" viewBox="0 0 20 20" fill="currentColor"><path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3zM6 8a2 2 0 11-4 0 2 2 0 014 0zM16 18v-3a5.972 5.972 0 00-.75-2.906A3.005 3.005 0 0119 15v3h-3zM4.75 12.094A5.973 5.973 0 004 15v3H1v-3a3 3 0 013.75-2.906z"/></svg>
+        AI Coach
+      </div>
+      <div class="nav-item" onclick="showPage('progress')">
+        <svg class="nav-icon" viewBox="0 0 20 20" fill="currentColor"><path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z"/></svg>
+        Progress
+      </div>
+      <div class="nav-item" onclick="showPage('settings')">
+        <svg class="nav-icon" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd"/></svg>
+        Settings
+      </div>
+    </nav>
+    <div class="profile-block">
+      <div class="profile-row">
+        <div class="avatar">A</div>
+        <div class="profile-info">
+          <p>Alex Morgan</p>
+          <p>Intermediate · 12 weeks</p>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <!-- DASHBOARD PAGE -->
+    <div class="page active" id="page-dashboard">
+      <div class="header">
+        <div>
+          <div class="header-title" id="day-header-title">TODAY'S WORKOUT</div>
+          <div class="header-subtitle" id="day-subtitle">Monday · Push Day · Upper Body</div>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;">
+          <button class="generate-btn" id="gen-btn" onclick="generateWorkout()">
+            <span class="spinner" id="gen-spinner"></span>
+            ✦ Generate with AI
+          </button>
+        </div>
+      </div>
+
+      <div class="week-strip" id="week-strip"></div>
+
+      <div style="display:flex;gap:6px;padding:16px 32px 0;align-items:center;flex-wrap:wrap;">
+        <div id="day-badge"></div>
+        <div style="font-size:12px;color:var(--muted);margin-left:4px;" id="day-duration"></div>
+      </div>
+
+      <div class="day-tabs" id="day-tabs"></div>
+
+      <div class="content" id="main-content"></div>
+    </div>
+
+    <!-- SCHEDULE PAGE -->
+    <div class="page" id="page-schedule">
+      <div class="header">
+        <div>
+          <div class="header-title">WEEKLY SCHEDULE</div>
+          <div class="header-subtitle">PPL Split · 5 active days</div>
+        </div>
+      </div>
+      <div class="content">
+        <div id="schedule-grid" style="display:flex;flex-direction:column;gap:12px;"></div>
+      </div>
+    </div>
+
+    <!-- AI COACH PAGE -->
+    <div class="page" id="page-ai">
+      <div class="header">
+        <div>
+          <div class="header-title">AI COACH</div>
+          <div class="header-subtitle">Powered by Claude · Ask anything about your training</div>
+        </div>
+      </div>
+      <div class="content">
+        <div style="max-width:700px;">
+          <div class="ai-chat-box" style="height:auto;">
+            <div class="ai-header">
+              <div class="ai-dot"></div>
+              FitForge AI Coach
+            </div>
+            <div class="ai-messages" id="full-ai-messages" style="height:420px;"></div>
+            <div class="ai-input-row">
+              <input class="ai-input" id="full-ai-input" placeholder="Ask about form, nutrition, recovery, sets..." onkeydown="handleFullAI(event)">
+              <button class="ai-send" onclick="sendFullAI()">↑</button>
+            </div>
+          </div>
+          <div style="margin-top:16px;">
+            <div class="section-label">Quick prompts</div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
+              <button class="timer-btn" onclick="quickPrompt('How do I improve my bench press form?')">Bench press form</button>
+              <button class="timer-btn" onclick="quickPrompt('What should I eat before a push day workout?')">Pre-workout nutrition</button>
+              <button class="timer-btn" onclick="quickPrompt('How many rest days per week should I take?')">Rest day frequency</button>
+              <button class="timer-btn" onclick="quickPrompt('Suggest a warm-up routine for leg day')">Leg day warm-up</button>
+              <button class="timer-btn" onclick="quickPrompt('How do I track progressive overload?')">Progressive overload</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROGRESS PAGE -->
+    <div class="page" id="page-progress">
+      <div class="header">
+        <div>
+          <div class="header-title">PROGRESS</div>
+          <div class="header-subtitle">Week 12 of 16 · On track</div>
+        </div>
+      </div>
+      <div class="content">
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px;">
+          <div class="panel-card" style="text-align:center;">
+            <div class="stat-label">Total Workouts</div>
+            <div class="stat-value accent">47</div>
+            <div class="stat-unit">this cycle</div>
+          </div>
+          <div class="panel-card" style="text-align:center;">
+            <div class="stat-label">Streak</div>
+            <div class="stat-value orange">6</div>
+            <div class="stat-unit">days in a row 🔥</div>
+          </div>
+          <div class="panel-card" style="text-align:center;">
+            <div class="stat-label">Volume (week)</div>
+            <div class="stat-value" style="color:#60a5fa;">12,840</div>
+            <div class="stat-unit">kg lifted</div>
+          </div>
+        </div>
+        <div class="panel-card" style="margin-bottom:16px;">
+          <div class="section-label">Lift PRs</div>
+          <div style="display:flex;flex-direction:column;gap:10px;margin-top:10px;">
+            <div id="pr-bars"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS PAGE -->
+    <div class="page" id="page-settings">
+      <div class="header">
+        <div>
+          <div class="header-title">SETTINGS</div>
+          <div class="header-subtitle">Customize your program</div>
+        </div>
+      </div>
+      <div class="content" style="max-width:560px;">
+        <div class="panel-card" style="margin-bottom:16px;">
+          <div class="section-label">Profile</div>
+          <div style="display:grid;gap:12px;margin-top:12px;">
+            <div>
+              <div style="font-size:12px;color:var(--muted);margin-bottom:4px;">Name</div>
+              <input style="width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px 12px;color:var(--text);font-family:var(--font-body);font-size:14px;outline:none;" value="Alex Morgan">
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+              <div>
+                <div style="font-size:12px;color:var(--muted);margin-bottom:4px;">Goal</div>
+                <select style="width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px 12px;color:var(--text);font-family:var(--font-body);font-size:14px;outline:none;">
+                  <option>Muscle Building</option>
+                  <option>Fat Loss</option>
+                  <option>Strength</option>
+                  <option>Endurance</option>
+                </select>
+              </div>
+              <div>
+                <div style="font-size:12px;color:var(--muted);margin-bottom:4px;">Level</div>
+                <select style="width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px 12px;color:var(--text);font-family:var(--font-body);font-size:14px;outline:none;">
+                  <option>Beginner</option>
+                  <option selected>Intermediate</option>
+                  <option>Advanced</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="panel-card">
+          <div class="section-label">CI/CD Pipeline Status</div>
+          <div style="margin-top:12px;display:flex;flex-direction:column;gap:8px;" id="pipeline-status"></div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+const DAYS = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const WORKOUT_DATA = {
+  0: {
+    name: 'Push Day', type: 'push', duration: '55–65 min',
+    exercises: [
+      { name: 'Barbell Bench Press', sets: 4, reps: '6–8', rest: '3 min', muscles: ['Chest','Front Delts','Triceps'] },
+      { name: 'Incline Dumbbell Press', sets: 3, reps: '8–10', rest: '2 min', muscles: ['Upper Chest'] },
+      { name: 'Cable Chest Fly', sets: 3, reps: '12–15', rest: '90s', muscles: ['Chest'] },
+      { name: 'Overhead Press', sets: 4, reps: '6–8', rest: '3 min', muscles: ['Delts','Triceps'] },
+      { name: 'Lateral Raises', sets: 4, reps: '12–15', rest: '60s', muscles: ['Side Delts'] },
+      { name: 'Tricep Pushdowns', sets: 3, reps: '10–12', rest: '90s', muscles: ['Triceps'] },
+    ]
+  },
+  1: {
+    name: 'Pull Day', type: 'pull', duration: '55–65 min',
+    exercises: [
+      { name: 'Deadlift', sets: 4, reps: '4–6', rest: '4 min', muscles: ['Back','Glutes','Hamstrings'] },
+      { name: 'Pull-Ups', sets: 4, reps: '6–10', rest: '2 min', muscles: ['Lats','Biceps'] },
+      { name: 'Barbell Rows', sets: 4, reps: '6–8', rest: '3 min', muscles: ['Mid Back','Lats'] },
+      { name: 'Face Pulls', sets: 3, reps: '15–20', rest: '60s', muscles: ['Rear Delts','Traps'] },
+      { name: 'Incline Dumbbell Curls', sets: 3, reps: '10–12', rest: '90s', muscles: ['Biceps'] },
+      { name: 'Hammer Curls', sets: 3, reps: '10–12', rest: '90s', muscles: ['Brachialis'] },
+    ]
+  },
+  2: {
+    name: 'Leg Day', type: 'legs', duration: '60–70 min',
+    exercises: [
+      { name: 'Back Squat', sets: 4, reps: '5–7', rest: '3–4 min', muscles: ['Quads','Glutes'] },
+      { name: 'Romanian Deadlift', sets: 3, reps: '8–10', rest: '2 min', muscles: ['Hamstrings','Glutes'] },
+      { name: 'Leg Press', sets: 3, reps: '10–12', rest: '2 min', muscles: ['Quads','Glutes'] },
+      { name: 'Walking Lunges', sets: 3, reps: '12/leg', rest: '90s', muscles: ['Quads','Glutes'] },
+      { name: 'Leg Curl', sets: 3, reps: '12–15', rest: '90s', muscles: ['Hamstrings'] },
+      { name: 'Calf Raises', sets: 4, reps: '15–20', rest: '60s', muscles: ['Calves'] },
+    ]
+  },
+  3: {
+    name: 'Push Day B', type: 'push', duration: '50–60 min',
+    exercises: [
+      { name: 'Dumbbell Shoulder Press', sets: 4, reps: '8–10', rest: '2 min', muscles: ['Delts','Triceps'] },
+      { name: 'Chest Dips', sets: 4, reps: '8–12', rest: '2 min', muscles: ['Chest','Triceps'] },
+      { name: 'Pec Deck Machine', sets: 3, reps: '12–15', rest: '90s', muscles: ['Chest'] },
+      { name: 'Arnold Press', sets: 3, reps: '10–12', rest: '2 min', muscles: ['Delts'] },
+      { name: 'Skull Crushers', sets: 3, reps: '10–12', rest: '90s', muscles: ['Triceps'] },
+      { name: 'Cable Lateral Raises', sets: 3, reps: '12–15', rest: '60s', muscles: ['Side Delts'] },
+    ]
+  },
+  4: {
+    name: 'Pull Day B', type: 'pull', duration: '50–60 min',
+    exercises: [
+      { name: 'Rack Pulls', sets: 4, reps: '5–6', rest: '3 min', muscles: ['Back','Traps'] },
+      { name: 'Cable Rows', sets: 4, reps: '8–10', rest: '2 min', muscles: ['Mid Back'] },
+      { name: 'Lat Pulldowns', sets: 3, reps: '10–12', rest: '90s', muscles: ['Lats'] },
+      { name: 'Reverse Fly', sets: 3, reps: '12–15', rest: '60s', muscles: ['Rear Delts'] },
+      { name: 'EZ Bar Curls', sets: 4, reps: '10–12', rest: '90s', muscles: ['Biceps'] },
+      { name: 'Cable Curls', sets: 3, reps: '12–15', rest: '60s', muscles: ['Biceps'] },
+    ]
+  },
+  5: null,
+  6: null,
+};
+
+let currentDay = new Date().getDay();
+if (currentDay === 0) currentDay = 6; else currentDay--;
+let timerInterval = null;
+let timerSeconds = 0;
+let timerRunning = false;
+let completedExercises = {};
+let aiHistory = [];
+let fullAiHistory = [];
+
+function getDayType(d) {
+  const w = WORKOUT_DATA[d];
+  if (!w) return 'rest';
+  return w.type;
+}
+
+function getBadgeClass(type) {
+  return { push: 'badge-push', pull: 'badge-pull', legs: 'badge-legs', core: 'badge-core', rest: 'badge-rest', cardio: 'badge-cardio' }[type] || 'badge-rest';
+}
+function getBadgeLabel(type) {
+  return { push: 'PUSH', pull: 'PULL', legs: 'LEGS', core: 'CORE', rest: 'REST', cardio: 'CARDIO' }[type] || 'REST';
+}
+
+function buildWeekStrip() {
+  const strip = document.getElementById('week-strip');
+  strip.innerHTML = DAYS.map((d, i) => {
+    const type = getDayType(i);
+    const isCurrent = i === currentDay;
+    const isPast = i < currentDay;
+    let cls = isCurrent ? 'week-day current' : isPast ? 'week-day complete' : 'week-day';
+    const icons = { push: '💪', pull: '🏋️', legs: '🦵', rest: '😴' };
+    return `<div class="${cls}" onclick="switchDay(${i})">
+      <div class="wd-label">${d}</div>
+      <div class="wd-icon">${icons[type] || '😴'}</div>
+      <div class="wd-tag">${getBadgeLabel(type)}</div>
+    </div>`;
+  }).join('');
+}
+
+function buildDayTabs() {
+  const tabs = document.getElementById('day-tabs');
+  tabs.innerHTML = DAYS.map((d, i) => {
+    const type = getDayType(i);
+    const isRest = !WORKOUT_DATA[i];
+    return `<div class="day-tab ${isRest ? 'rest' : ''} ${i === currentDay ? 'active' : ''}" onclick="switchDay(${i})">${d}</div>`;
+  }).join('');
+}
+
+function switchDay(d) {
+  currentDay = d;
+  buildWeekStrip();
+  buildDayTabs();
+  renderMainContent();
+}
+
+function renderMainContent() {
+  const w = WORKOUT_DATA[currentDay];
+  const day = DAYS[currentDay];
+
+  // Update header
+  const badgeDiv = document.getElementById('day-badge');
+  const durationDiv = document.getElementById('day-duration');
+  const titleEl = document.getElementById('day-header-title');
+  const subtitleEl = document.getElementById('day-subtitle');
+
+  if (!w) {
+    badgeDiv.innerHTML = `<span class="badge badge-rest">REST DAY</span>`;
+    durationDiv.textContent = '';
+    titleEl.textContent = 'REST DAY';
+    subtitleEl.textContent = day + ' · Recovery · Active stretching recommended';
+    document.getElementById('main-content').innerHTML = `
+      <div class="rest-day-screen">
+        <div class="rest-emoji">🌿</div>
+        <div class="rest-title">REST & RECOVER</div>
+        <div class="rest-sub">Your muscles grow during rest. Today: walk 20 min, stretch, hydrate well, and aim for 8 hours of sleep.</div>
+        <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+          <button class="timer-btn primary" onclick="fullAiPrompt('Give me a recovery day routine for today')">Get Recovery Plan</button>
+          <button class="timer-btn" onclick="fullAiPrompt('What should I eat on rest days?')">Nutrition Tips</button>
+        </div>
+      </div>`;
+    return;
+  }
+
+  badgeDiv.innerHTML = `<span class="badge ${getBadgeClass(w.type)}">${getBadgeLabel(w.type)}</span>`;
+  durationDiv.textContent = '⏱ ' + w.duration;
+  titleEl.textContent = "TODAY'S WORKOUT";
+  subtitleEl.textContent = day + ' · ' + w.name + ' · Upper Body';
+
+  const dayKey = currentDay;
+  if (!completedExercises[dayKey]) completedExercises[dayKey] = [];
+  const done = completedExercises[dayKey];
+  const total = w.exercises.length;
+  const doneCount = done.length;
+  const pct = Math.round((doneCount / total) * 100);
+  const circumference = 2 * Math.PI * 36;
+  const offset = circumference - (pct / 100) * circumference;
+
+  document.getElementById('main-content').innerHTML = `
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-label">Exercises</div><div class="stat-value accent">${total}</div></div>
+      <div class="stat-card"><div class="stat-label">Completed</div><div class="stat-value" style="color:var(--success);">${doneCount}</div></div>
+      <div class="stat-card"><div class="stat-label">Est. Volume</div><div class="stat-value orange">~${(total * 3 * 10 * 60).toLocaleString()}</div><div class="stat-unit">kg</div></div>
+      <div class="stat-card"><div class="stat-label">Duration</div><div class="stat-value">${w.duration.split('–')[0]}</div><div class="stat-unit">min</div></div>
+    </div>
+    <div class="workout-grid">
+      <div>
+        <div class="section-label">Exercises</div>
+        <div class="exercise-list" id="exercise-list">${buildExerciseCards(w.exercises, done)}</div>
+      </div>
+      <div class="right-panel">
+        <div class="panel-card">
+          <div class="section-label">Progress</div>
+          <div class="progress-ring-wrap">
+            <svg class="ring" width="88" height="88" viewBox="0 0 88 88">
+              <circle class="ring-bg" cx="44" cy="44" r="36"/>
+              <circle class="ring-fill" cx="44" cy="44" r="36"
+                stroke-dasharray="${circumference}"
+                stroke-dashoffset="${offset}"
+                id="ring-circle"/>
+            </svg>
+            <div>
+              <div class="progress-value">${pct}%</div>
+              <div class="progress-label">${doneCount}/${total} done</div>
+            </div>
+          </div>
+        </div>
+        <div class="panel-card">
+          <div class="section-label">Rest Timer</div>
+          <div class="timer-display">
+            <div class="timer-num" id="timer-display">00:00</div>
+            <div class="timer-label">Rest between sets</div>
+          </div>
+          <div class="timer-controls">
+            <button class="timer-btn" onclick="presetTimer(90)">1:30</button>
+            <button class="timer-btn" onclick="presetTimer(120)">2:00</button>
+            <button class="timer-btn" onclick="presetTimer(180)">3:00</button>
+            <button class="timer-btn primary" id="timer-toggle" onclick="toggleTimer()">Start</button>
+          </div>
+        </div>
+        <div class="panel-card">
+          <div class="section-label">Now Playing</div>
+          <div class="music-bar">
+            <div class="music-icon">♪</div>
+            <div class="music-info">
+              <div class="music-title">Power Mode</div>
+              <div class="music-artist">Workout Mix Vol.4</div>
+            </div>
+            <button class="play-btn">▶</button>
+          </div>
+        </div>
+        <div class="ai-chat-box">
+          <div class="ai-header"><div class="ai-dot"></div> Quick AI Coach</div>
+          <div class="ai-messages" id="ai-messages">${buildInitialAIMsg(w)}</div>
+          <div class="ai-input-row">
+            <input class="ai-input" id="ai-input" placeholder="Ask about this workout..." onkeydown="handleMiniAI(event)">
+            <button class="ai-send" onclick="sendMiniAI()">↑</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  buildPRBars();
+  buildPipelineStatus();
+}
+
+function buildInitialAIMsg(w) {
+  return `<div class="msg ai">Ready for ${w.name}! 💪 Today you've got ${w.exercises.length} exercises. Start with a 5-min warm-up. Need form tips or substitutions?</div>`;
+}
+
+function buildExerciseCards(exercises, done) {
+  return exercises.map((ex, i) => {
+    const isDone = done.includes(i);
+    return `<div class="exercise-card ${isDone ? 'done' : ''}" id="ex-${i}" onclick="toggleExercise(${i})">
+      <div class="ex-number">${i + 1}</div>
+      <div>
+        <div class="ex-name">${ex.name}</div>
+        <div class="ex-meta">${ex.sets} sets × ${ex.reps} · Rest ${ex.rest}</div>
+        <div class="muscle-tags">${ex.muscles.map(m => `<span class="muscle-tag">${m}</span>`).join('')}</div>
+      </div>
+      <div class="ex-sets">
+        <div class="ex-sets-num">${ex.sets}</div>
+        <div class="ex-sets-label">sets</div>
+      </div>
+      <button class="check-btn" onclick="event.stopPropagation();toggleExercise(${i})">${isDone ? '✓' : ''}</button>
+    </div>`;
+  }).join('');
+}
+
+function toggleExercise(idx) {
+  const k = currentDay;
+  if (!completedExercises[k]) completedExercises[k] = [];
+  const arr = completedExercises[k];
+  const pos = arr.indexOf(idx);
+  if (pos === -1) arr.push(idx); else arr.splice(pos, 1);
+  renderMainContent();
+}
+
+function presetTimer(s) {
+  timerSeconds = s;
+  timerRunning = false;
+  clearInterval(timerInterval);
+  updateTimerDisplay();
+  document.getElementById('timer-toggle').textContent = 'Start';
+  document.getElementById('timer-toggle').classList.add('primary');
+}
+
+function toggleTimer() {
+  if (timerRunning) {
+    clearInterval(timerInterval);
+    timerRunning = false;
+    document.getElementById('timer-toggle').textContent = 'Resume';
+  } else {
+    if (timerSeconds === 0) timerSeconds = 90;
+    timerRunning = true;
+    document.getElementById('timer-toggle').textContent = 'Pause';
+    timerInterval = setInterval(() => {
+      timerSeconds--;
+      updateTimerDisplay();
+      if (timerSeconds <= 0) {
+        clearInterval(timerInterval);
+        timerRunning = false;
+        document.getElementById('timer-toggle').textContent = 'Done!';
+        document.getElementById('timer-toggle').classList.remove('primary');
+      }
+    }, 1000);
+  }
+}
+
+function updateTimerDisplay() {
+  const el = document.getElementById('timer-display');
+  if (el) {
+    const m = Math.floor(timerSeconds / 60).toString().padStart(2,'0');
+    const s = (timerSeconds % 60).toString().padStart(2,'0');
+    el.textContent = m + ':' + s;
+    el.style.color = timerSeconds <= 10 && timerSeconds > 0 ? '#ff4444' : 'var(--accent)';
+  }
+}
+
+async function sendMiniAI() {
+  const input = document.getElementById('ai-input');
+  const msgs = document.getElementById('ai-messages');
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+  const w = WORKOUT_DATA[currentDay];
+  msgs.innerHTML += `<div class="msg user">${text}</div>`;
+  msgs.innerHTML += `<div class="msg ai loading" id="mini-ai-loading">Thinking...</div>`;
+  msgs.scrollTop = msgs.scrollHeight;
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: `You are FitForge AI, a friendly fitness coach. Current workout: ${w ? w.name : 'Rest Day'}. Exercises: ${w ? w.exercises.map(e => e.name).join(', ') : 'none'}. Give short, practical answers (2-4 sentences max). Use fitness expertise.`,
+        messages: [{ role: 'user', content: text }]
+      })
+    });
+    const data = await res.json();
+    const reply = data.content?.[0]?.text || 'Great question! Keep pushing hard today.';
+    document.getElementById('mini-ai-loading').outerHTML = `<div class="msg ai">${reply}</div>`;
+  } catch {
+    document.getElementById('mini-ai-loading').outerHTML = `<div class="msg ai">Connection issue — but you've got this! Focus on controlled reps and proper form.</div>`;
+  }
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function handleMiniAI(e) { if (e.key === 'Enter') sendMiniAI(); }
+
+async function sendFullAI() {
+  const input = document.getElementById('full-ai-input');
+  const msgs = document.getElementById('full-ai-messages');
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+  fullAiHistory.push({ role: 'user', content: text });
+  msgs.innerHTML += `<div class="msg user">${text}</div>`;
+  msgs.innerHTML += `<div class="msg ai loading" id="full-ai-loading">Thinking...</div>`;
+  msgs.scrollTop = msgs.scrollHeight;
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: 'You are FitForge AI, an expert fitness coach and sports nutritionist. User is intermediate level, goal: muscle building, following a PPL split. Give detailed, practical, encouraging advice. Keep responses under 150 words.',
+        messages: fullAiHistory
+      })
+    });
+    const data = await res.json();
+    const reply = data.content?.[0]?.text || "Great question! Keep consistent with your training.";
+    fullAiHistory.push({ role: 'assistant', content: reply });
+    document.getElementById('full-ai-loading').outerHTML = `<div class="msg ai">${reply}</div>`;
+  } catch {
+    const fallback = "AI temporarily unavailable — but remember: consistency beats perfection every single time.";
+    document.getElementById('full-ai-loading').outerHTML = `<div class="msg ai">${fallback}</div>`;
+  }
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function handleFullAI(e) { if (e.key === 'Enter') sendFullAI(); }
+
+function quickPrompt(text) {
+  document.getElementById('full-ai-input').value = text;
+  sendFullAI();
+}
+
+function fullAiPrompt(text) {
+  showPage('ai');
+  setTimeout(() => {
+    document.getElementById('full-ai-input').value = text;
+    sendFullAI();
+  }, 100);
+}
+
+async function generateWorkout() {
+  const btn = document.getElementById('gen-btn');
+  const spinner = document.getElementById('gen-spinner');
+  btn.disabled = true;
+  spinner.style.display = 'block';
+  const w = WORKOUT_DATA[currentDay];
+  if (!w) { btn.disabled = false; spinner.style.display = 'none'; return; }
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: 'You are a fitness coach. Respond ONLY with JSON. No markdown, no backticks. Return exactly: {"exercises": [{"name": string, "sets": number, "reps": string, "rest": string, "muscles": [string]}]} with 6 exercises.',
+        messages: [{ role: 'user', content: `Generate a ${w.name} workout for intermediate level muscle building. Return valid JSON only.` }]
+      })
+    });
+    const data = await res.json();
+    const text = data.content?.[0]?.text || '{}';
+    const parsed = JSON.parse(text.replace(/```json|```/g, '').trim());
+    if (parsed.exercises) {
+      WORKOUT_DATA[currentDay].exercises = parsed.exercises;
+      completedExercises[currentDay] = [];
+      renderMainContent();
+    }
+  } catch (e) {
+    console.error(e);
+  }
+  btn.disabled = false;
+  spinner.style.display = 'none';
+}
+
+function buildSchedule() {
+  const grid = document.getElementById('schedule-grid');
+  if (!grid) return;
+  grid.innerHTML = DAYS.map((d, i) => {
+    const w = WORKOUT_DATA[i];
+    const type = getDayType(i);
+    return `<div class="panel-card" style="display:grid;grid-template-columns:60px 1fr auto;gap:16px;align-items:center;">
+      <div style="text-align:center;">
+        <div style="font-size:11px;color:var(--muted);">${d}</div>
+        <div style="font-size:24px;margin-top:4px;">${!w ? '😴' : type==='push'?'💪':type==='pull'?'🏋️':'🦵'}</div>
+      </div>
+      <div>
+        <div style="font-weight:600;font-size:15px;">${w ? w.name : 'Rest Day'}</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:2px;">${w ? w.exercises.map(e=>e.name).slice(0,3).join(' · ') + (w.exercises.length > 3 ? '...' : '') : 'Recovery & active stretching'}</div>
+      </div>
+      <span class="badge ${getBadgeClass(type)}">${getBadgeLabel(type)}</span>
+    </div>`;
+  }).join('');
+}
+
+function buildPRBars() {
+  const el = document.getElementById('pr-bars');
+  if (!el) return;
+  const prs = [
+    { lift: 'Bench Press', kg: 95, max: 140 },
+    { lift: 'Squat', kg: 120, max: 180 },
+    { lift: 'Deadlift', kg: 140, max: 200 },
+    { lift: 'OHP', kg: 65, max: 100 },
+  ];
+  el.innerHTML = prs.map(p => `
+    <div style="margin-bottom:14px;">
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;">
+        <span>${p.lift}</span>
+        <span style="color:var(--accent);font-weight:600;">${p.kg} kg</span>
+      </div>
+      <div style="background:var(--surface3);border-radius:4px;height:6px;overflow:hidden;">
+        <div style="background:var(--accent);height:100%;width:${Math.round(p.kg/p.max*100)}%;border-radius:4px;transition:width 1s;"></div>
+      </div>
+    </div>`).join('');
+}
+
+function buildPipelineStatus() {
+  const el = document.getElementById('pipeline-status');
+  if (!el) return;
+  const stages = [
+    { name: 'Build', status: 'pass', time: '1m 12s' },
+    { name: 'Unit Tests', status: 'pass', time: '38s' },
+    { name: 'Lint', status: 'pass', time: '12s' },
+    { name: 'Deploy Staging', status: 'pass', time: '2m 4s' },
+    { name: 'E2E Tests', status: 'running', time: '…' },
+    { name: 'Deploy Prod', status: 'pending', time: '—' },
+  ];
+  el.innerHTML = stages.map(s => {
+    const color = s.status === 'pass' ? 'var(--success)' : s.status === 'running' ? 'var(--accent2)' : 'var(--muted)';
+    const icon = s.status === 'pass' ? '✓' : s.status === 'running' ? '⟳' : '○';
+    return `<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);">
+      <span style="color:${color};font-size:14px;width:18px;text-align:center;${s.status==='running'?'animation:spin 1s linear infinite;display:inline-block;':''}">${icon}</span>
+      <span style="font-size:13px;flex:1;">${s.name}</span>
+      <span style="font-size:12px;color:var(--muted);">${s.time}</span>
+      <span style="font-size:11px;font-weight:600;color:${color};text-transform:uppercase;">${s.status}</span>
+    </div>`;
+  }).join('');
+}
+
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  const navItems = document.querySelectorAll('.nav-item');
+  const pages = ['dashboard','schedule','ai','progress','settings'];
+  navItems[pages.indexOf(id)]?.classList.add('active');
+  if (id === 'schedule') buildSchedule();
+  if (id === 'progress') buildPRBars();
+  if (id === 'settings') buildPipelineStatus();
+  if (id === 'ai' && document.getElementById('full-ai-messages').children.length === 0) {
+    document.getElementById('full-ai-messages').innerHTML = '<div class="msg ai">Hey Alex! 👋 I\'m your FitForge AI coach. Ask me anything — form, programming, nutrition, recovery. I\'m here to help you crush your goals!</div>';
+  }
+}
+
+buildWeekStrip();
+buildDayTabs();
+renderMainContent();
+</script>
+</body>
+</html>
